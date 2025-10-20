@@ -43,6 +43,8 @@ PageRoute<void>? _buildRoute(RouteSettings settings) {
       return _AnimatedPageRoute(page: const SplashScreen(), settings: settings);
     case LoginScreen.routeName:
       return _AnimatedPageRoute(page: const LoginScreen(), settings: settings);
+    case SignupScreen.routeName:
+      return _AnimatedPageRoute(page: const SignupScreen(), settings: settings);
     case RideSelectionScreen.routeName:
       return _AnimatedPageRoute(
         page: const RideSelectionScreen(),
@@ -246,26 +248,21 @@ class SplashScreen extends StatelessWidget {
                       ).pushReplacementNamed(LoginScreen.routeName);
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: Colors.black87,
+                      backgroundColor: const Color(0xFF00C2FF),
+                      foregroundColor: const Color(0xFF0B1B26),
                       padding: const EdgeInsets.symmetric(vertical: 18),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(26),
                       ),
+                      elevation: 0,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: const [
-                        Text(
-                          "Let's Gooo",
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                        Text('Enter Aura Ride'),
                         SizedBox(width: 12),
-                        Icon(Icons.directions_car_filled_rounded),
+                        Icon(Icons.arrow_forward_rounded),
                       ],
                     ),
                   ),
@@ -368,124 +365,332 @@ class LoginScreen extends StatelessWidget {
     Navigator.of(context).pushReplacementNamed(RideSelectionScreen.routeName);
   }
 
+  void _goToSignup(BuildContext context) {
+    Navigator.of(context).pushNamed(SignupScreen.routeName);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final titleStyle =
+        (theme.textTheme.headlineSmall ?? const TextStyle()).merge(
+      const TextStyle(
+        fontSize: 26,
+        letterSpacing: 0.6,
+        fontWeight: FontWeight.w600,
+        color: Colors.white,
+      ),
+    );
+    final subtitleStyle =
+        (theme.textTheme.bodyLarge ?? const TextStyle()).merge(
+      TextStyle(
+        color: Colors.white.withValues(alpha: 0.72),
+        fontSize: 15,
+        height: 1.5,
+      ),
+    );
+    final supportStyle =
+        (theme.textTheme.bodySmall ?? const TextStyle()).merge(
+      TextStyle(
+        color: Colors.white.withValues(alpha: 0.45),
+        letterSpacing: 0.5,
+      ),
+    );
+
     return Scaffold(
       body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 32),
-            child: SingleChildScrollView(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(child: AuraLogo(size: 96)),
-                  const SizedBox(height: 24),
-                  Text(
-                    "Let's get you in to Aura Ride",
-                    style: Theme.of(
-                      context,
-                    ).textTheme.titleMedium?.copyWith(color: Colors.white54),
-                  ),
-                  const SizedBox(height: 32),
-                  const _AuthTextField(
-                    label: 'Your Email',
-                    icon: Icons.mail_outlined,
-                  ),
-                  const SizedBox(height: 16),
-                  const _AuthTextField(
-                    label: 'Your Password',
-                    icon: Icons.lock_outline,
-                    obscureText: true,
-                  ),
-                  const SizedBox(height: 12),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton(
-                      onPressed: () {},
-                      child: const Text(
-                        'Forgot password?',
-                        style: TextStyle(color: Colors.white54),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () => _goToRide(context),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: Colors.black,
-                        padding: const EdgeInsets.symmetric(vertical: 18),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(26),
-                        ),
-                      ),
-                      child: const Text(
-                        'Sign in',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Row(
+              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 32),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Expanded(
-                        child: Divider(color: Colors.white10, thickness: 1),
+                      const SizedBox(height: 12),
+                      Center(child: AuraLogo(size: 120)),
+                      const SizedBox(height: 28),
+                      Text(
+                        'Welcome back, Explorer',
+                        style: titleStyle,
+                        textAlign: TextAlign.center,
                       ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Text(
-                          'or',
-                          style: TextStyle(color: Colors.white38),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Sign in with the credentials linked to your Aura account to continue booking premium rides.',
+                        style: subtitleStyle,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 36),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 28,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(28),
+                          color: Colors.white.withValues(alpha: 0.06),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.08),
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.35),
+                              blurRadius: 38,
+                              offset: const Offset(0, 22),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          children: [
+                            const _AuthTextField(
+                              label: 'Your Email',
+                              icon: Icons.mail_outlined,
+                            ),
+                            const SizedBox(height: 18),
+                            const _AuthTextField(
+                              label: 'Your Password',
+                              icon: Icons.lock_outline,
+                              obscureText: true,
+                            ),
+                            const SizedBox(height: 26),
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                onPressed: () => _goToRide(context),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFF00C2FF),
+                                  foregroundColor: const Color(0xFF0B1B26),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 18,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(24),
+                                  ),
+                                  elevation: 0,
+                                ),
+                                child: const Text(
+                                  'Continue',
+                                  style: TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      const Expanded(
-                        child: Divider(color: Colors.white10, thickness: 1),
+                      const SizedBox(height: 28),
+                      Text(
+                        'Need assistance? Reach our concierge team at concierge@auraride.app',
+                        style: supportStyle,
+                        textAlign: TextAlign.center,
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  _SocialButton(
-                    label: 'Sign In With Google',
-                    icon: Icons.g_translate,
-                    onPressed: () => _goToRide(context),
-                  ),
-                  const SizedBox(height: 14),
-                  _SocialButton(
-                    label: 'Sign In With Biometrics',
-                    icon: Icons.fingerprint_rounded,
-                    onPressed: () => _goToRide(context),
-                  ),
-                  const SizedBox(height: 14),
-                  _SocialButton(
-                    label: 'Sign In With Phone',
-                    icon: Icons.phone_rounded,
-                    onPressed: () => _goToRide(context),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Text(
-                        "Don't have an account?",
-                        style: TextStyle(color: Colors.white54),
-                      ),
+                      const SizedBox(height: 18),
                       TextButton(
-                        onPressed: () {},
-                        child: const Text('Sign up'),
+                        onPressed: () => _goToSignup(context),
+                        style: TextButton.styleFrom(
+                          foregroundColor: const Color(0xFF00C2FF),
+                          textStyle: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        child: const Text('New to Aura? Create your account'),
                       ),
+                      const SizedBox(height: 12),
                     ],
                   ),
-                ],
+                ),
               ),
-            ),
-          ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class SignupScreen extends StatelessWidget {
+  const SignupScreen({super.key});
+  static const routeName = '/signup';
+
+  void _completeSignup(BuildContext context) {
+    Navigator.of(context).pushReplacementNamed(RideSelectionScreen.routeName);
+  }
+
+  void _goToLogin(BuildContext context) {
+    Navigator.of(context).pushReplacementNamed(LoginScreen.routeName);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final titleStyle =
+        (theme.textTheme.headlineSmall ?? const TextStyle()).merge(
+      const TextStyle(
+        fontSize: 26,
+        letterSpacing: 0.6,
+        fontWeight: FontWeight.w600,
+        color: Colors.white,
+      ),
+    );
+    final subtitleStyle =
+        (theme.textTheme.bodyLarge ?? const TextStyle()).merge(
+      TextStyle(
+        color: Colors.white.withValues(alpha: 0.72),
+        fontSize: 15,
+        height: 1.5,
+      ),
+    );
+    final supportStyle =
+        (theme.textTheme.bodySmall ?? const TextStyle()).merge(
+      TextStyle(
+        color: Colors.white.withValues(alpha: 0.45),
+        letterSpacing: 0.5,
+      ),
+    );
+
+    return Scaffold(
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 32),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: 12),
+                      Center(child: AuraLogo(size: 110)),
+                      const SizedBox(height: 28),
+                      Text(
+                        'Create your Aura account',
+                        style: titleStyle,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Join the Aura membership to unlock elevated rides, tailored routes, and concierge support.',
+                        style: subtitleStyle,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 36),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 28,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(28),
+                          color: Colors.white.withValues(alpha: 0.06),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.08),
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.35),
+                              blurRadius: 38,
+                              offset: const Offset(0, 22),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          children: [
+                            const _AuthTextField(
+                              label: 'Full Name',
+                              icon: Icons.person_outline_rounded,
+                            ),
+                            const SizedBox(height: 18),
+                            const _AuthTextField(
+                              label: 'Email Address',
+                              icon: Icons.mail_outlined,
+                            ),
+                            const SizedBox(height: 18),
+                            const _AuthTextField(
+                              label: 'Phone Number',
+                              icon: Icons.phone_rounded,
+                            ),
+                            const SizedBox(height: 18),
+                            const _AuthTextField(
+                              label: 'Password',
+                              icon: Icons.lock_outline,
+                              obscureText: true,
+                            ),
+                            const SizedBox(height: 18),
+                            const _AuthTextField(
+                              label: 'Confirm Password',
+                              icon: Icons.verified_user_outlined,
+                              obscureText: true,
+                            ),
+                            const SizedBox(height: 22),
+                            Text(
+                              'By continuing you agree to Aura’s Membership Terms and Privacy Policy.',
+                              style: supportStyle.copyWith(
+                                color: Colors.white.withValues(alpha: 0.55),
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 24),
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                onPressed: () => _completeSignup(context),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFF00C2FF),
+                                  foregroundColor: const Color(0xFF0B1B26),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 18,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(24),
+                                  ),
+                                  elevation: 0,
+                                ),
+                                child: const Text(
+                                  'Create Account',
+                                  style: TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+                      Text(
+                        'Already a member? Sign in with your existing Aura credentials to continue.',
+                        style: supportStyle,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 18),
+                      TextButton(
+                        onPressed: () => _goToLogin(context),
+                        style: TextButton.styleFrom(
+                          foregroundColor: const Color(0xFF00C2FF),
+                          textStyle: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        child: const Text('Back to Sign in'),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
         ),
       ),
     );
@@ -510,61 +715,21 @@ class _AuthTextField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label,
         labelStyle: const TextStyle(color: Colors.white54),
-        prefixIcon: Icon(icon, color: Colors.white54),
+        prefixIcon: Icon(icon, color: Colors.white60),
         filled: true,
-        fillColor: Colors.white.withValues(alpha: 0.04),
+        fillColor: Colors.white.withValues(alpha: 0.08),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(20),
-          borderSide: const BorderSide(color: Colors.white12),
+          borderRadius: BorderRadius.circular(22),
+          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(20),
-          borderSide: const BorderSide(color: Colors.white38),
+          borderRadius: BorderRadius.circular(22),
+          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.22)),
         ),
+        contentPadding:
+            const EdgeInsets.symmetric(vertical: 18, horizontal: 18),
       ),
       style: const TextStyle(color: Colors.white),
-    );
-  }
-}
-
-class _SocialButton extends StatelessWidget {
-  const _SocialButton({
-    required this.label,
-    required this.icon,
-    required this.onPressed,
-  });
-
-  final String label;
-  final IconData icon;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: ElevatedButton(
-        onPressed: onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.white.withValues(alpha: 0.08),
-          foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(26),
-            side: const BorderSide(color: Colors.white12),
-          ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 26),
-            const SizedBox(width: 12),
-            Text(
-              label,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -590,6 +755,8 @@ class RideSelectionScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const _RideHeader(),
+                const SizedBox(height: 18),
                 const _LocationCards(),
                 const SizedBox(height: 24),
                 const Expanded(child: _RideMapPreview()),
@@ -603,23 +770,18 @@ class RideSelectionScreen extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: () {},
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: Colors.black,
+                      backgroundColor: const Color(0xFF00C2FF),
+                      foregroundColor: const Color(0xFF0B1B26),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(26),
                       ),
+                      elevation: 0,
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       mainAxisSize: MainAxisSize.min,
                       children: const [
-                        Text(
-                          'Book Now',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                        Text('Reserve Ride'),
                         SizedBox(width: 12),
                         Icon(Icons.directions_car_filled_rounded),
                       ],
@@ -631,6 +793,44 @@ class RideSelectionScreen extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _RideHeader extends StatelessWidget {
+  const _RideHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final titleStyle =
+        (theme.textTheme.headlineSmall ?? const TextStyle()).merge(
+      const TextStyle(
+        color: Colors.white,
+        fontSize: 24,
+        letterSpacing: 0.8,
+        fontWeight: FontWeight.w600,
+      ),
+    );
+    final subtitleStyle =
+        (theme.textTheme.bodyMedium ?? const TextStyle()).merge(
+      TextStyle(
+        color: Colors.white.withValues(alpha: 0.65),
+        fontSize: 14,
+        letterSpacing: 0.4,
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Plan Your Journey', style: titleStyle),
+        const SizedBox(height: 6),
+        Text(
+          'Review pickup, destination, and ride preference below.',
+          style: subtitleStyle,
+        ),
+      ],
     );
   }
 }
