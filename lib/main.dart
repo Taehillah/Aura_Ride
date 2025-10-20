@@ -734,62 +734,132 @@ class _AuthTextField extends StatelessWidget {
   }
 }
 
-class RideSelectionScreen extends StatelessWidget {
+class RideSelectionScreen extends StatefulWidget {
   const RideSelectionScreen({super.key});
   static const routeName = '/ride';
 
   @override
+  State<RideSelectionScreen> createState() => _RideSelectionScreenState();
+}
+
+class _RideSelectionScreenState extends State<RideSelectionScreen> {
+  final List<_RideOptionData> _rideOptions = const [
+    _RideOptionData(
+      title: 'Executive',
+      subtitle: '2 Seats • Quiet',
+      priceLabel: 'R180',
+      eta: '4 min',
+      icon: Icons.electric_car_rounded,
+    ),
+    _RideOptionData(
+      title: 'Premium',
+      subtitle: '4 Seats • Comfort',
+      priceLabel: 'R240',
+      eta: '3 min',
+      icon: Icons.local_taxi_rounded,
+    ),
+    _RideOptionData(
+      title: 'Luxury XL',
+      subtitle: '6 Seats • Lounge',
+      priceLabel: 'R360',
+      eta: '6 min',
+      icon: Icons.airport_shuttle_rounded,
+    ),
+  ];
+
+  int _selectedRide = 1;
+
+  @override
   Widget build(BuildContext context) {
+    final selectedRide = _rideOptions[_selectedRide];
+    final tripMetrics = [
+      _TripMetricData(
+        icon: Icons.schedule_rounded,
+        label: 'ETA',
+        value: selectedRide.eta,
+      ),
+      const _TripMetricData(
+        icon: Icons.route_rounded,
+        label: 'Distance',
+        value: '12.4 km',
+      ),
+      const _TripMetricData(
+        icon: Icons.traffic_rounded,
+        label: 'Traffic',
+        value: 'Light',
+      ),
+    ];
+
     return Scaffold(
-      body: SafeArea(
-        child: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Color(0xFF040404), Color(0xFF0E0E0E)],
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-            ),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFF03040A), Color(0xFF04060D), Color(0xFF020205)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const _RideHeader(),
-                const SizedBox(height: 18),
-                const _LocationCards(),
-                const SizedBox(height: 24),
-                const Expanded(child: _RideMapPreview()),
-                const SizedBox(height: 24),
-                const _RideOptionsPanel(),
-                const SizedBox(height: 20),
-                const _PaymentMethodCard(),
-                const SizedBox(height: 24),
-                SizedBox(
-                  height: 60,
-                  child: ElevatedButton(
-                    onPressed: () {},
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF00C2FF),
-                      foregroundColor: const Color(0xFF0B1B26),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(26),
-                      ),
-                      elevation: 0,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: const [
-                        Text('Reserve Ride'),
-                        SizedBox(width: 12),
-                        Icon(Icons.directions_car_filled_rounded),
+        ),
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return Stack(
+                children: [
+                  SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(24, 28, 24, 160),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const _RideTopBar(),
+                        const SizedBox(height: 24),
+                        _NextRideCard(option: selectedRide),
+                        const SizedBox(height: 32),
+                        const _SectionHeader(
+                          title: 'Route Overview',
+                          subtitle: 'Double-check your pickup and drop-off',
+                        ),
+                        const SizedBox(height: 16),
+                        const _LocationCards(),
+                        const SizedBox(height: 26),
+                        SizedBox(
+                          height: 260,
+                          child: const _RideMapPreview(),
+                        ),
+                        const SizedBox(height: 26),
+                        _TripMetricsRow(metrics: tripMetrics),
+                        const SizedBox(height: 32),
+                        const _SectionHeader(
+                          title: 'Choose Your Class',
+                          subtitle: 'Every option includes elite drivers',
+                        ),
+                        const SizedBox(height: 18),
+                        _RideOptionsPanel(
+                          options: _rideOptions,
+                          selectedIndex: _selectedRide,
+                          onSelect: (index) => setState(() => _selectedRide = index),
+                        ),
+                        const SizedBox(height: 32),
+                        const _SectionHeader(
+                          title: 'Payment',
+                          subtitle: 'Secure payments with encrypted storage',
+                        ),
+                        const SizedBox(height: 16),
+                        const _PaymentMethodCard(),
                       ],
                     ),
                   ),
-                ),
-              ],
-            ),
+                  Positioned(
+                    left: 24,
+                    right: 24,
+                    bottom: 24,
+                    child: SafeArea(
+                      top: false,
+                      child: _ReserveRideButton(option: selectedRide),
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),
@@ -797,40 +867,383 @@ class RideSelectionScreen extends StatelessWidget {
   }
 }
 
-class _RideHeader extends StatelessWidget {
-  const _RideHeader();
+class _RideTopBar extends StatelessWidget {
+  const _RideTopBar();
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final titleStyle =
-        (theme.textTheme.headlineSmall ?? const TextStyle()).merge(
-      const TextStyle(
-        color: Colors.white,
-        fontSize: 24,
-        letterSpacing: 0.8,
-        fontWeight: FontWeight.w600,
-      ),
+    final greetingStyle = (theme.textTheme.titleLarge ?? const TextStyle())
+        .merge(
+          const TextStyle(
+            color: Colors.white,
+            fontSize: 24,
+            fontWeight: FontWeight.w700,
+          ),
+        );
+    final subStyle = (theme.textTheme.bodySmall ?? const TextStyle()).merge(
+      TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 13),
     );
-    final subtitleStyle =
-        (theme.textTheme.bodyMedium ?? const TextStyle()).merge(
-      TextStyle(
-        color: Colors.white.withValues(alpha: 0.65),
-        fontSize: 14,
-        letterSpacing: 0.4,
-      ),
+    return Row(
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Welcome back, Sarah', style: greetingStyle),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                _BadgeChip(
+                  icon: Icons.workspace_premium_rounded,
+                  label: 'Aura Elite Member',
+                ),
+                const SizedBox(width: 10),
+                Text('Concierge active • 24/7',
+                    style: subStyle.copyWith(letterSpacing: 0.3)),
+              ],
+            ),
+          ],
+        ),
+        const Spacer(),
+        Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            color: Colors.white.withValues(alpha: 0.08),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+          ),
+          child: const Icon(Icons.person_outline_rounded, color: Colors.white),
+        ),
+      ],
     );
+  }
+}
 
+class _NextRideCard extends StatelessWidget {
+  const _NextRideCard({required this.option});
+
+  final _RideOptionData option;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(32),
+        gradient: const LinearGradient(
+          colors: [Color(0xFF0A1724), Color(0xFF03080F)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.55),
+            blurRadius: 34,
+            offset: const Offset(0, 26),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              _BadgeChip(
+                icon: Icons.bolt_rounded,
+                label: 'Quickest Route Ready',
+              ),
+              const Spacer(),
+              Row(
+                children: [
+                  Icon(Icons.schedule_rounded,
+                      color: Colors.white.withValues(alpha: 0.8), size: 18),
+                  const SizedBox(width: 6),
+                  Text(option.eta,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      )),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Text(
+            'City Centre → Ocean View Hotel',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.4,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Your ${option.title.toLowerCase()} driver will arrive shortly after confirmation.',
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.72),
+              fontSize: 14,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 22),
+          Row(
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  color: Colors.white.withValues(alpha: 0.08),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.credit_card, color: Colors.white, size: 18),
+                    const SizedBox(width: 8),
+                    Text(
+                      option.priceLabel,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  color: Colors.white.withValues(alpha: 0.08),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.wifi_tethering_rounded,
+                        color: Colors.white.withValues(alpha: 0.9), size: 18),
+                    const SizedBox(width: 8),
+                    Text(
+                      'In-car Wi‑Fi',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title, required this.subtitle});
+
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Plan Your Journey', style: titleStyle),
+        Text(
+          title,
+          style: (theme.textTheme.titleMedium ?? const TextStyle()).merge(
+            const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w700,
+              fontSize: 18,
+            ),
+          ),
+        ),
         const SizedBox(height: 6),
         Text(
-          'Review pickup, destination, and ride preference below.',
-          style: subtitleStyle,
+          subtitle,
+          style: (theme.textTheme.bodySmall ?? const TextStyle()).merge(
+            TextStyle(color: Colors.white.withValues(alpha: 0.58)),
+          ),
         ),
       ],
+    );
+  }
+}
+
+class _ReserveRideButton extends StatelessWidget {
+  const _ReserveRideButton({required this.option});
+
+  final _RideOptionData option;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 62,
+      child: ElevatedButton(
+        onPressed: () {},
+        style: ElevatedButton.styleFrom(
+          backgroundColor: const Color(0xFF00C2FF),
+          foregroundColor: const Color(0xFF0B1B26),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(28),
+          ),
+          elevation: 0,
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.lock_clock_rounded),
+            const SizedBox(width: 12),
+            Text(
+              'Reserve ${option.title}',
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 18,
+              ),
+            ),
+            const SizedBox(width: 18),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                color: Colors.black.withValues(alpha: 0.08),
+              ),
+              child: Text(
+                option.priceLabel,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BadgeChip extends StatelessWidget {
+  const _BadgeChip({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(999),
+        color: Colors.white.withValues(alpha: 0.08),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: Colors.white),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.4,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TripMetricsRow extends StatelessWidget {
+  const _TripMetricsRow({required this.metrics});
+
+  final List<_TripMetricData> metrics;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        for (var i = 0; i < metrics.length; i++) ...[
+          Expanded(child: _TripMetricCard(metric: metrics[i])),
+          if (i != metrics.length - 1) const SizedBox(width: 14),
+        ],
+      ],
+    );
+  }
+}
+
+class _TripMetricCard extends StatelessWidget {
+  const _TripMetricCard({required this.metric});
+
+  final _TripMetricData metric;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        color: Colors.white.withValues(alpha: 0.05),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.28),
+            blurRadius: 24,
+            offset: const Offset(0, 18),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white.withValues(alpha: 0.09),
+              border:
+                  Border.all(color: Colors.white.withValues(alpha: 0.12)),
+            ),
+            child: Icon(metric.icon, color: Colors.white, size: 20),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  metric.label.toUpperCase(),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    letterSpacing: 1.4,
+                    color: Colors.white54,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  metric.value,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -840,166 +1253,144 @@ class _LocationCards extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Column(
-          children: const [
-            _LocationTile(
-              icon: Icons.navigation_rounded,
-              iconColor: Color(0xFF111827),
-              backgroundColor: Color(0xFFE0F2FF),
-              headline: 'Pickup',
-              address: 'Broadway Cinemas, Coimbatore',
-            ),
-            SizedBox(height: 14),
-            _LocationTile(
-              icon: Icons.place_rounded,
-              iconColor: Color(0xFFE0F2FF),
-              backgroundColor: Color(0x33111827),
-              headline: 'Drop Off',
-              address: '324×23z Prozone Mall, Coimbatore',
-            ),
-          ],
-        ),
-        Positioned(
-          left: 32,
-          top: 52,
-          bottom: 52,
-          child: Container(
-            width: 2,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(999),
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.white.withValues(alpha: 0),
-                  Colors.white.withValues(alpha: 0.45),
-                  Colors.white.withValues(alpha: 0),
-                ],
-              ),
-            ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 26),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(30),
+        color: Colors.white.withValues(alpha: 0.05),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.3),
+            blurRadius: 32,
+            offset: const Offset(0, 22),
           ),
-        ),
-        Positioned(
-          left: 24,
-          top: 28,
-          child: _LocationDot(
-            diameter: 8,
-            color: Colors.white.withValues(alpha: 0.85),
+        ],
+      ),
+      child: Column(
+        children: const [
+          _RoutePointRow(
+            icon: Icons.navigation_rounded,
+            iconBackground: Color(0xFF0AD4FF),
+            headline: 'Pickup',
+            addressLineOne: 'Broadway Cinemas',
+            addressLineTwo: 'Coimbatore, Tamil Nadu',
           ),
-        ),
-        Positioned(
-          left: 24,
-          bottom: 28,
-          child: _LocationDot(diameter: 10, color: const Color(0xFF00DBDE)),
-        ),
-      ],
+          SizedBox(height: 22),
+          Divider(color: Colors.white10, height: 1),
+          SizedBox(height: 22),
+          _RoutePointRow(
+            icon: Icons.place_rounded,
+            iconBackground: Color(0xFFFC00FF),
+            headline: 'Drop-off',
+            addressLineOne: 'Ocean View Hotel',
+            addressLineTwo: '324 Harbour Street, Coimbatore',
+          ),
+        ],
+      ),
     );
   }
 }
 
-class _LocationTile extends StatelessWidget {
-  const _LocationTile({
+class _RoutePointRow extends StatelessWidget {
+  const _RoutePointRow({
     required this.icon,
-    required this.iconColor,
-    required this.backgroundColor,
+    required this.iconBackground,
     required this.headline,
-    required this.address,
+    required this.addressLineOne,
+    required this.addressLineTwo,
   });
 
   final IconData icon;
-  final Color iconColor;
-  final Color backgroundColor;
+  final Color iconBackground;
   final String headline;
-  final String address;
+  final String addressLineOne;
+  final String addressLineTwo;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        color: Colors.white.withValues(alpha: 0.04),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.35),
-            blurRadius: 26,
-            offset: const Offset(0, 16),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-      child: Row(
-        children: [
-          Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: backgroundColor,
-            ),
-            child: Icon(icon, color: iconColor),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  headline.toUpperCase(),
-                  style: const TextStyle(
-                    color: Colors.white54,
-                    fontSize: 12,
-                    letterSpacing: 1.6,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  address,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: LinearGradient(
+              colors: [
+                iconBackground,
+                iconBackground.withValues(alpha: 0.65),
               ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
             ),
           ),
-          const Icon(Icons.more_horiz_rounded, color: Colors.white38),
-        ],
-      ),
-    );
-  }
-}
-
-class _LocationDot extends StatelessWidget {
-  const _LocationDot({required this.diameter, required this.color});
-
-  final double diameter;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: diameter,
-      height: diameter,
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.4),
-            blurRadius: 10,
-            spreadRadius: 1,
+          child: Icon(
+            icon,
+            color: Colors.black.withValues(alpha: 0.8),
+            size: 24,
           ),
-        ],
-      ),
+        ),
+        const SizedBox(width: 18),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                headline.toUpperCase(),
+                style: const TextStyle(
+                  color: Colors.white54,
+                  letterSpacing: 1.4,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                addressLineOne,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                addressLineTwo,
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.6),
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            color: Colors.white.withValues(alpha: 0.08),
+          ),
+          child: Row(
+            children: const [
+              Icon(Icons.edit_location_alt_rounded,
+                  color: Colors.white70, size: 16),
+              SizedBox(width: 6),
+              Text(
+                'Edit',
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12,
+                  letterSpacing: 0.4,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -1289,42 +1680,67 @@ class _MapBlock {
   }
 }
 
+class _RideOptionData {
+  const _RideOptionData({
+    required this.title,
+    required this.subtitle,
+    required this.priceLabel,
+    required this.eta,
+    required this.icon,
+  });
+
+  final String title;
+  final String subtitle;
+  final String priceLabel;
+  final String eta;
+  final IconData icon;
+}
+
+class _TripMetricData {
+  const _TripMetricData({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+}
+
 class _RideOptionsPanel extends StatelessWidget {
-  const _RideOptionsPanel();
+  const _RideOptionsPanel({
+    required this.options,
+    required this.selectedIndex,
+    required this.onSelect,
+  });
+
+  final List<_RideOptionData> options;
+  final int selectedIndex;
+  final ValueChanged<int> onSelect;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 130,
-      child: Row(
-        children: const [
-          Expanded(
+      height: 156,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        itemBuilder: (context, index) {
+          final option = options[index];
+          final selected = index == selectedIndex;
+          return SizedBox(
+            width: 172,
             child: _RideOptionCard(
-              title: 'Diamond',
-              subtitle: '2 Seater',
-              price: 'R500',
-              featured: false,
+              option: option,
+              selected: selected,
+              onTap: () => onSelect(index),
             ),
-          ),
-          SizedBox(width: 14),
-          Expanded(
-            child: _RideOptionCard(
-              title: 'Premium',
-              subtitle: '4 Seater',
-              price: 'R200',
-              featured: true,
-            ),
-          ),
-          SizedBox(width: 14),
-          Expanded(
-            child: _RideOptionCard(
-              title: 'Diamond',
-              subtitle: '6 Seater',
-              price: 'R600',
-              featured: false,
-            ),
-          ),
-        ],
+          );
+        },
+        separatorBuilder: (_, __) => const SizedBox(width: 16),
+        itemCount: options.length,
       ),
     );
   }
@@ -1332,86 +1748,132 @@ class _RideOptionsPanel extends StatelessWidget {
 
 class _RideOptionCard extends StatelessWidget {
   const _RideOptionCard({
-    required this.title,
-    required this.subtitle,
-    required this.price,
-    required this.featured,
+    required this.option,
+    required this.selected,
+    required this.onTap,
   });
 
-  final String title;
-  final String subtitle;
-  final String price;
-  final bool featured;
+  final _RideOptionData option;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final background = featured
-        ? Colors.white.withValues(alpha: 0.12)
-        : Colors.white.withValues(alpha: 0.04);
-    final borderColor = featured
-        ? Colors.white.withValues(alpha: 0.24)
+    final background = selected
+        ? const LinearGradient(
+            colors: [Color(0xFF00DBDE), Color(0xFF00C2FF)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          )
+        : null;
+    final baseColor = selected
+        ? Colors.black.withValues(alpha: 0.15)
+        : Colors.white.withValues(alpha: 0.05);
+    final borderColor = selected
+        ? Colors.white.withValues(alpha: 0.5)
         : Colors.white.withValues(alpha: 0.08);
-    final textColor = featured ? Colors.white : Colors.white70;
+    final textColor = selected ? Colors.black87 : Colors.white.withValues(alpha: 0.85);
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(26),
-        color: background,
-        border: Border.all(color: borderColor),
-        boxShadow: featured
-            ? [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.45),
-                  blurRadius: 32,
-                  offset: const Offset(0, 18),
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 260),
+        curve: Curves.easeOutCubic,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(26),
+          color: background == null ? baseColor : null,
+          gradient: background,
+          border: Border.all(color: borderColor),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: selected ? 0.35 : 0.22),
+              blurRadius: selected ? 36 : 18,
+              offset: const Offset(0, 18),
+            ),
+          ],
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: selected
+                    ? Colors.white.withValues(alpha: 0.2)
+                    : Colors.white.withValues(alpha: 0.08),
+              ),
+              child: Icon(
+                option.icon,
+                color: selected ? Colors.black87 : Colors.white,
+                size: 24,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              option.title,
+              style: TextStyle(
+                color: textColor,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.4,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              option.subtitle,
+              style: TextStyle(
+                color: textColor.withValues(alpha: selected ? 0.78 : 0.65),
+                fontSize: 13,
+                height: 1.4,
+              ),
+            ),
+            const Spacer(),
+            Row(
+              children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: selected
+                        ? Colors.black.withValues(alpha: 0.08)
+                        : Colors.white.withValues(alpha: 0.08),
+                  ),
+                  child: Text(
+                    option.priceLabel,
+                    style: TextStyle(
+                      color: textColor,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
-              ]
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.2),
-                  blurRadius: 18,
-                  offset: const Offset(0, 12),
+                const Spacer(),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.schedule_rounded,
+                      size: 16,
+                      color:
+                          textColor.withValues(alpha: selected ? 0.75 : 0.6),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      option.eta,
+                      style: TextStyle(
+                        color: textColor.withValues(alpha: selected ? 0.9 : 0.7),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ),
               ],
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.directions_car_filled_rounded,
-            color: textColor,
-            size: featured ? 40 : 30,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            title,
-            style: TextStyle(color: textColor, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            subtitle,
-            style: TextStyle(
-              color: textColor.withValues(alpha: 0.7),
-              fontSize: 13,
             ),
-          ),
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              color: featured
-                  ? Colors.white.withValues(alpha: 0.15)
-                  : Colors.white.withValues(alpha: 0.08),
-            ),
-            child: Text(
-              price,
-              style: TextStyle(color: textColor, fontWeight: FontWeight.w600),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1423,33 +1885,34 @@ class _PaymentMethodCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(28),
         color: Colors.white.withValues(alpha: 0.05),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
-            blurRadius: 30,
-            offset: const Offset(0, 20),
+            color: Colors.black.withValues(alpha: 0.32),
+            blurRadius: 32,
+            offset: const Offset(0, 22),
           ),
         ],
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
-            width: 46,
-            height: 46,
+            width: 50,
+            height: 50,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(18),
               gradient: const LinearGradient(
                 colors: [Color(0xFF00DBDE), Color(0xFFFC00FF)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
             ),
-            child: const Icon(Icons.credit_card, color: Colors.white),
+            child: const Icon(Icons.credit_card, color: Colors.white, size: 26),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -1458,22 +1921,37 @@ class _PaymentMethodCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: const [
                 Text(
-                  'Payment Method',
-                  style: TextStyle(color: Colors.white54, letterSpacing: 1.1),
-                ),
-                SizedBox(height: 6),
-                Text(
-                  'Credit Card',
+                  'Platinum Amex',
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w600,
                     fontSize: 16,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  '•••• 7284 · Exp 08/28',
+                  style: TextStyle(
+                    color: Colors.white60,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 13,
                   ),
                 ),
               ],
             ),
           ),
-          const Icon(Icons.expand_more_rounded, color: Colors.white54),
+          TextButton(
+            onPressed: () {},
+            style: TextButton.styleFrom(
+              foregroundColor: const Color(0xFF00C2FF),
+              textStyle: const TextStyle(
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.5,
+              ),
+            ),
+            child: const Text('Manage'),
+          ),
         ],
       ),
     );
